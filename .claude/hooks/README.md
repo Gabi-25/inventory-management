@@ -56,6 +56,31 @@ grep "Tool: Bash" .claude/logs/*.log
 - Lints JavaScript/Vue files with `eslint`
 - Blocks commits if linting fails
 
+### 3. Prettier Auto-Format (`format-with-prettier.sh`)
+
+**Purpose**: Formats client files with Prettier right after Claude edits or writes them.
+
+**Trigger**: `PostToolUse` with matcher `Edit|Write`.
+
+**Configuration**: Registered in the shared `.claude/settings.json` (committed, applies to everyone).
+Style comes from `client/.prettierrc` (no semicolons, single quotes, no trailing commas, printWidth 120),
+chosen to match the existing code so formatting does not churn untouched code.
+
+**Behaviour**:
+- Reads the hook JSON from stdin and takes the path from `.tool_input.file_path`
+  (Claude Code does not set a `$CLAUDE_FILE_PATH` variable)
+- Only acts on files under `client/` with extension js, ts, vue, css, json, html or md; skips `node_modules`
+- Runs the client's local Prettier: `cd client && npx --no-install prettier --write <file>`
+- Always exits 0, so it never blocks Claude
+
+**Manual test**:
+```bash
+echo '{"tool_name":"Edit","tool_input":{"file_path":"'"$PWD"'/client/src/api.js"}}' \
+  | CLAUDE_PROJECT_DIR="$PWD" .claude/hooks/format-with-prettier.sh
+```
+
+**Requirements**: `jq`, and `npm install` run in `client/` (Prettier is a dev dependency).
+
 ## Disabling Hooks
 
 To temporarily disable a hook, you can:
