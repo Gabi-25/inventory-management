@@ -105,3 +105,21 @@ class TestDashboardBacklogCount:
             skus = {i["sku"] for i in client.get("/api/inventory", params=params).json()}
             expected = len([b for b in main.backlog_items if b["item_sku"] in skus])
             assert client.get("/api/dashboard/summary", params=params).json()["total_backlog_items"] == expected
+
+
+class TestInputValidation:
+    """Dates must be ISO 8601 and money must be finite (server/CLAUDE.md, review on PR #2)."""
+
+    def test_po_rejects_bad_date(self, client):
+        assert client.post("/api/purchase-orders", json={**PO_BODY, "expected_delivery_date": "tomorrow"}).status_code == 422
+
+    def test_po_rejects_nan_unit_cost(self, client):
+        body = '{"backlog_item_id": "1", "supplier_name": "x", "quantity": 1, "unit_cost": NaN, "expected_delivery_date": "2026-12-20"}'
+        r = client.post("/api/purchase-orders", content=body, headers={"Content-Type": "application/json"})
+        assert r.status_code == 400
+
+    def test_po_date_stored_as_iso_string(self, client):
+        assert client.post("/api/purchase-orders", json=PO_BODY).json()["expected_delivery_date"] == "2026-12-20"
+
+    def test_task_rejects_bad_date(self, client):
+        assert client.post("/api/tasks", json={"title": "x", "dueDate": ""}).status_code == 422

@@ -52,13 +52,15 @@
         <router-link to="/orders" class="notice-link">{{ t('restocking.viewInOrders') }}</router-link>
       </div>
       <div v-if="orderError" class="notice error-notice">{{ t('restocking.orderFailed') }}: {{ orderError }}</div>
+      <!-- A failed refetch must be visible: the tables below are then stale -->
+      <div v-if="error" class="notice error-notice">{{ error }}</div>
 
       <div class="card">
         <div class="card-header header-with-action">
           <h3 class="card-title">{{ t('restocking.recommended') }} ({{ recommendation.recommended.length }})</h3>
           <button
             class="place-order-btn"
-            :disabled="placing || recommendation.recommended.length === 0"
+            :disabled="!canPlaceOrder"
             @click="placeOrder"
           >
             {{ placing ? t('restocking.placing') : t('restocking.placeOrder') }}
@@ -183,13 +185,24 @@ export default {
       debounceTimer = setTimeout(() => loadRecommendations(value), 150)
     })
 
+    // Only allow ordering what is on screen: the slider updates `budget` at once but the
+    // recommendation arrives after the debounce + fetch, so block the button until they
+    // match. Also block after a successful order (no accidental duplicate) and on errors.
+    const canPlaceOrder = computed(() =>
+      !!recommendation.value &&
+      recommendation.value.recommended.length > 0 &&
+      recommendation.value.budget === budget.value &&
+      !loading.value && !error.value && !placing.value && !placedOrder.value
+    )
+
     const placeOrder = async () => {
-      if (!recommendation.value?.recommended.length) return
+      if (!canPlaceOrder.value) return
       placing.value = true
       orderError.value = null
       try {
+        // Send the budget the recommendation was computed for, not the live slider value
         placedOrder.value = await api.createRestockOrder(
-          budget.value,
+          recommendation.value.budget,
           recommendation.value.recommended.map(i => i.item_sku)
         )
       } catch (err) {
@@ -209,6 +222,7 @@ export default {
       recommendation,
       budget,
       placing,
+      canPlaceOrder,
       placedOrder,
       orderError,
       money,

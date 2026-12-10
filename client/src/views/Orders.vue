@@ -115,7 +115,7 @@
                 </td>
                 <td class="col-date">{{ formatDate(order.order_date) }}</td>
                 <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
-                <td class="col-value"><strong>{{ formatMoney(order.total_value) }}</strong></td>
+                <td class="col-value"><strong>{{ formatMoney(order.total_value, 2) }}</strong></td>
               </tr>
             </tbody>
           </table>

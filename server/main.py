@@ -1,5 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+import math
+from datetime import date
 from typing import List, Optional
 from pydantic import BaseModel
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
@@ -122,7 +124,7 @@ class CreatePurchaseOrderRequest(BaseModel):
     supplier_name: str
     quantity: int
     unit_cost: float
-    expected_delivery_date: str
+    expected_delivery_date: date  # ISO 8601 (YYYY-MM-DD), validated by Pydantic
     notes: Optional[str] = None
 
 # API endpoints
@@ -388,6 +390,12 @@ def _ranked_restock_lines() -> List[dict]:
     lines.sort(key=lambda l: (TREND_PRIORITY.get(l["trend"], 3), -l["growth_pct"]))
     return lines
 
+def _check_budget(budget: float) -> None:
+    # NaN slips through "< 0" (every comparison with NaN is False) and then breaks
+    # JSON serialisation of the response, so reject non-finite values explicitly
+    if not math.isfinite(budget) or budget < 0:
+        raise HTTPException(status_code=400, detail="Budget must be a finite number, zero or positive")
+
 def _restock_budget_max() -> float:
     """Cost of restocking every item fully, rounded up to the slider step."""
     full_cost = sum(l["line_total"] for l in _ranked_restock_lines())
@@ -405,14 +413,15 @@ def get_restock_recommendations(budget: Optional[float] = None):
     if budget is None:
         # Default the slider to half of the full restock cost, on a step boundary
         budget = (budget_max / 2) // RESTOCK_BUDGET_STEP * RESTOCK_BUDGET_STEP
-    if budget < 0:
-        raise HTTPException(status_code=400, detail="Budget must be zero or positive")
+    _check_budget(budget)
 
     recommended, skipped, total = [], [], 0.0
     for line in _ranked_restock_lines():
-        if total + line["line_total"] <= budget:
+        # Round the running total: float drift (36500.000000000004) must not push out
+        # an item that fits the budget exactly
+        if round(total + line["line_total"], 2) <= budget:
             recommended.append(line)
-            total += line["line_total"]
+            total = round(total + line["line_total"], 2)
         else:
             skipped.append(line)
 
@@ -436,11 +445,14 @@ def get_restock_orders():
 def create_restock_order(request: CreateRestockOrderRequest):
     """Submit a restocking order.
 
-    The client only sends SKUs: prices and quantities are recomputed here so the
-    order can't be tampered with, and the total is re-checked against the budget.
+    The client only sends SKUs: prices and quantities are recomputed here so they
+    can't be tampered with, and the total is re-checked against the budget. Any
+    subset of forecast items is accepted (not only the exact recommendation), so a
+    future "untick an item" UI needs no backend change.
     """
     from datetime import datetime, timedelta
 
+    _check_budget(request.budget)
     if not request.item_skus:
         raise HTTPException(status_code=400, detail="Select at least one item")
     if len(set(request.item_skus)) != len(request.item_skus):
@@ -487,14 +499,14 @@ def create_purchase_order(request: CreatePurchaseOrderRequest):
         raise HTTPException(status_code=404, detail="Backlog item not found")
     if any(po["backlog_item_id"] == request.backlog_item_id for po in purchase_orders):
         raise HTTPException(status_code=409, detail="This backlog item already has a purchase order")
-    if request.quantity <= 0 or request.unit_cost <= 0:
+    if request.quantity <= 0 or not math.isfinite(request.unit_cost) or request.unit_cost <= 0:
         raise HTTPException(status_code=400, detail="Quantity and unit cost must be positive")
     if not request.supplier_name.strip():
         raise HTTPException(status_code=400, detail="Supplier name is required")
 
     po = {
         "id": f"PO-{len(purchase_orders) + 1:04d}",
-        **request.model_dump(),
+        **request.model_dump(mode="json"),  # dates back to ISO strings for storage
         "supplier_name": request.supplier_name.strip(),
         "status": "Pending",
         "created_date": datetime.now().replace(microsecond=0).isoformat(),
@@ -526,7 +538,10 @@ class Task(BaseModel):
 class CreateTaskRequest(BaseModel):
     title: str
     priority: str = "medium"
-    dueDate: str
+    dueDate: date  # ISO 8601 (YYYY-MM-DD)
+
+class DeleteTaskResponse(BaseModel):
+    deleted: str
 
 tasks: List[dict] = []
 _task_counter = 0
@@ -545,12 +560,12 @@ def create_task(request: CreateTaskRequest):
     # Counter instead of len(tasks): ids must stay unique after deletions
     _task_counter += 1
     task = {"id": f"task-{_task_counter}", "title": request.title.strip(),
-            "priority": request.priority, "dueDate": request.dueDate, "status": "pending"}
+            "priority": request.priority, "dueDate": request.dueDate.isoformat(), "status": "pending"}
     # Newest first, matching the frontend's unshift()
     tasks.insert(0, task)
     return task
 
-@app.delete("/api/tasks/{task_id}")
+@app.delete("/api/tasks/{task_id}", response_model=DeleteTaskResponse)
 def delete_task(task_id: str):
     task = next((t for t in tasks if t["id"] == task_id), None)
     if not task:

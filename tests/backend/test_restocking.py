@@ -114,3 +114,28 @@ class TestRestockOrders:
         before = len(client.get("/api/orders").json())
         client.post("/api/restock-orders", json={"budget": 10000, "item_skus": ["GSK-203"]})
         assert len(client.get("/api/orders").json()) == before
+
+
+class TestReviewRegressions:
+    """Cases found by code review on PR #2."""
+
+    @pytest.mark.parametrize("budget", ["nan", "inf", "-inf"])
+    def test_non_finite_budget_rejected_on_recommendations(self, client, budget):
+        assert client.get(f"/api/restocking/recommendations?budget={budget}").status_code == 400
+
+    def test_nan_budget_order_rejected_and_list_still_works(self, client):
+        # JSON has no NaN literal but Python's json (and FastAPI) accept it
+        r = client.post("/api/restock-orders", content='{"budget": NaN, "item_skus": ["WDG-001"]}',
+                        headers={"Content-Type": "application/json"})
+        assert r.status_code == 400
+        assert client.get("/api/restock-orders").status_code == 200
+
+    def test_negative_budget_order_rejected(self, client):
+        assert client.post("/api/restock-orders", json={"budget": -1, "item_skus": ["WDG-001"]}).status_code == 400
+
+    def test_item_that_fits_exactly_is_included(self, client):
+        lines = client.get("/api/restocking/recommendations?budget=0").json()["skipped"]
+        # Budget = exact sum of the first few ranked lines (sums of 2-decimal floats drift)
+        exact = round(sum(l["line_total"] for l in lines[:6]), 2)
+        data = client.get(f"/api/restocking/recommendations?budget={exact}").json()
+        assert [l["item_sku"] for l in data["recommended"][:6]] == [l["item_sku"] for l in lines[:6]]

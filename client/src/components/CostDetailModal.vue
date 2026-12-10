@@ -16,7 +16,7 @@
             <div class="cost-summary">
               <div class="summary-card total">
                 <div class="summary-label">Total Costs</div>
-                <div class="summary-value">{{ formatMoney(totalCosts) }}</div>
+                <div class="summary-value">{{ formatMoney(totalCosts, 2) }}</div>
               </div>
             </div>
 
@@ -31,7 +31,7 @@
                   </div>
                   <div class="cost-info">
                     <div class="cost-name">Procurement</div>
-                    <div class="cost-amount">{{ formatMoney(costData.procurement) }}</div>
+                    <div class="cost-amount">{{ formatMoney(costData.procurement, 2) }}</div>
                   </div>
                 </div>
                 <div class="cost-percentage">{{ getProcurementPercentage() }}% of total</div>
@@ -47,7 +47,7 @@
                   </div>
                   <div class="cost-info">
                     <div class="cost-name">Operational</div>
-                    <div class="cost-amount">{{ formatMoney(costData.operational) }}</div>
+                    <div class="cost-amount">{{ formatMoney(costData.operational, 2) }}</div>
                   </div>
                 </div>
                 <div class="cost-percentage">{{ getOperationalPercentage() }}% of total</div>
@@ -63,7 +63,7 @@
                   </div>
                   <div class="cost-info">
                     <div class="cost-name">Labor</div>
-                    <div class="cost-amount">{{ formatMoney(costData.labor) }}</div>
+                    <div class="cost-amount">{{ formatMoney(costData.labor, 2) }}</div>
                   </div>
                 </div>
                 <div class="cost-percentage">{{ getLaborPercentage() }}% of total</div>
@@ -78,7 +78,7 @@
                   </div>
                   <div class="cost-info">
                     <div class="cost-name">Overhead</div>
-                    <div class="cost-amount">{{ formatMoney(costData.overhead) }}</div>
+                    <div class="cost-amount">{{ formatMoney(costData.overhead, 2) }}</div>
                   </div>
                 </div>
                 <div class="cost-percentage">{{ getOverheadPercentage() }}% of total</div>

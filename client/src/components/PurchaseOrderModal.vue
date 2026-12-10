@@ -117,14 +117,20 @@ const reset = () => {
 }
 
 const loadPO = async () => {
+  // Remember which item this request is for: if the modal is reopened for another
+  // item before a slow response arrives, that stale response is dropped
+  const requestedId = props.backlogItem.id
+  const isCurrent = () => props.isOpen && props.backlogItem?.id === requestedId
   loading.value = true
   try {
-    purchaseOrder.value = await api.getPurchaseOrderByBacklogItem(props.backlogItem.id)
+    const po = await api.getPurchaseOrderByBacklogItem(requestedId)
+    if (isCurrent()) purchaseOrder.value = po
   } catch (err) {
+    if (!isCurrent()) return
     console.error('Failed to load purchase order:', err)
     error.value = t('purchaseOrder.loadFailed')
   } finally {
-    loading.value = false
+    if (isCurrent()) loading.value = false
   }
 }
 
