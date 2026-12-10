@@ -121,5 +121,18 @@ export const api = {
   async getPurchaseOrderByBacklogItem(backlogItemId) {
     const response = await axios.get(`${API_BASE_URL}/purchase-orders/${backlogItemId}`)
     return response.data
+  },
+
+  // Low-stock items for one warehouse, reusing the inventory endpoint
+  async getLowStockItems(warehouse = 'all', threshold = 10) {
+    const items = await this.getInventory({ warehouse: warehouse, category: 'all' })
+    return items.filter(
+      (item) =>
+        item.quantity_on_hand !== undefined &&
+        item.quantity_on_hand <= threshold &&
+        item.quantity_on_hand >= 0 &&
+        item.sku !== undefined &&
+        item.sku !== null
+    )
   }
 }
