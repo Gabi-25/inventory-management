@@ -47,7 +47,7 @@
 
               <div class="info-item">
                 <div class="info-label">Total Revenue</div>
-                <div class="info-value">{{ currencySymbol }}{{ product.revenue.toLocaleString() }}</div>
+                <div class="info-value">{{ formatMoney(product.revenue, 2) }}</div>
               </div>
 
               <div class="info-item">
@@ -88,12 +88,13 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 const { currentCurrency } = useI18n()
 
-const currencySymbol = computed(() => {
-  return currentCurrency.value === 'JPY' ? '¥' : '$'
-})
+// Amounts from the API are USD; convert for JPY display
+const formatMoney = (amount, decimals = 0) =>
+  formatCurrencyWithDecimals(amount, currentCurrency.value, decimals)
 
 const props = defineProps({
   isOpen: {

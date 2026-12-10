@@ -5,6 +5,7 @@ export default {
     inventory: '在庫',
     orders: '注文',
     finance: '財務',
+    restocking: '補充',
     demandForecast: '需要予測',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
@@ -55,7 +56,10 @@ export default {
       daysDelayed: '遅延日数',
       priority: '優先度',
       unitsShort: '単位不足',
-      days: '日'
+      days: '日',
+      day: '日',
+      createPO: '発注書を作成',
+      viewPO: '発注書を表示'
     },
     topProducts: {
       title: '収益別トップ製品',
@@ -106,6 +110,15 @@ export default {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submittedOrders: '送信済み注文',
+    submittedOrdersEmpty: '送信済みの補充注文はまだありません。',
+    submittedTable: {
+      submittedDate: '送信日',
+      leadTime: 'リードタイム',
+      leadTimeDays: '{days} 日',
+      budget: '予算'
+    },
+    submittedStatus: '送信済み',
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
@@ -309,6 +322,61 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // Restocking
+  purchaseOrder: {
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    item: '品目',
+    supplier: '仕入先名',
+    quantity: '数量',
+    unitCost: '単価 (USD)',
+    expectedDelivery: '納品予定日',
+    notes: '備考 (任意)',
+    total: '合計金額',
+    status: 'ステータス',
+    poNumber: '発注書番号',
+    createdDate: '作成日',
+    cancel: 'キャンセル',
+    close: '閉じる',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    loading: '発注書を読み込み中...',
+    loadFailed: '発注書の読み込みに失敗しました',
+    createFailed: '発注書の作成に失敗しました',
+    alreadyExists: 'この品目にはすでに発注書があります',
+    invalidValues: '数量と単価は0より大きい値にしてください'
+  },
+
+  restocking: {
+    title: '在庫補充',
+    description: '予算内で30日間の需要予測に基づき補充注文を計画します',
+    budget: '利用可能予算',
+    selectedTotal: '注文合計',
+    remaining: '残り予算',
+    itemsSelected: '選択品目数',
+    recommended: '推奨品目',
+    skipped: '対象外',
+    skippedHint: 'これらの品目は残り予算に収まりません。予算を増やすと追加されます。',
+    noneRecommended: 'この予算に収まる品目はありません。スライダーを右に動かしてください。',
+    placeOrder: '注文する',
+    placing: '注文中...',
+    orderPlaced: '注文 {number} を送信しました。{days} 日後に納品予定です。',
+    viewInOrders: '注文で確認',
+    orderFailed: '注文できませんでした',
+    leadTime: 'リードタイム: {days} 日',
+    table: {
+      sku: 'SKU',
+      item: '品目',
+      trend: '傾向',
+      growth: '需要増加率',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム'
+    },
+    days: '{days} 日'
   },
 
   // Common
