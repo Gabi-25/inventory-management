@@ -5,6 +5,7 @@ export default {
     inventory: 'Inventory',
     orders: 'Orders',
     finance: 'Finance',
+    restocking: 'Restocking',
     demandForecast: 'Demand Forecast',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
@@ -55,7 +56,10 @@ export default {
       daysDelayed: 'Days Delayed',
       priority: 'Priority',
       unitsShort: 'units short',
-      days: 'days'
+      days: 'days',
+      day: 'day',
+      createPO: 'Create PO',
+      viewPO: 'View PO'
     },
     topProducts: {
       title: 'Top Products by Revenue',
@@ -106,6 +110,15 @@ export default {
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
+    submittedOrders: 'Submitted Orders',
+    submittedOrdersEmpty: 'No restocking orders submitted yet.',
+    submittedTable: {
+      submittedDate: 'Submitted',
+      leadTime: 'Lead Time',
+      leadTimeDays: '{days} days',
+      budget: 'Budget'
+    },
+    submittedStatus: 'Submitted',
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
     avgOrderValue: 'Avg Order Value',
@@ -309,6 +322,61 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Restocking
+  purchaseOrder: {
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order',
+    item: 'Item',
+    supplier: 'Supplier Name',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost (USD)',
+    expectedDelivery: 'Expected Delivery Date',
+    notes: 'Notes (optional)',
+    total: 'Total Cost',
+    status: 'Status',
+    poNumber: 'PO Number',
+    createdDate: 'Created',
+    cancel: 'Cancel',
+    close: 'Close',
+    submit: 'Create PO',
+    submitting: 'Creating...',
+    loading: 'Loading purchase order...',
+    loadFailed: 'Failed to load the purchase order',
+    createFailed: 'Failed to create the purchase order',
+    alreadyExists: 'This item already has a purchase order',
+    invalidValues: 'Quantity and unit cost must be greater than zero'
+  },
+
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan a restocking order from the 30-day demand forecast within your budget',
+    budget: 'Available Budget',
+    selectedTotal: 'Order Total',
+    remaining: 'Remaining Budget',
+    itemsSelected: 'Items Selected',
+    recommended: 'Recommended Items',
+    skipped: 'Not Included',
+    skippedHint: 'These items do not fit in the remaining budget. Raise the budget to include them.',
+    noneRecommended: 'No items fit in this budget. Move the slider to the right.',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    orderPlaced: 'Order {number} submitted. Expected delivery in {days} days.',
+    viewInOrders: 'View in Orders',
+    orderFailed: 'Could not place the order',
+    leadTime: 'Lead time: {days} days',
+    table: {
+      sku: 'SKU',
+      item: 'Item',
+      trend: 'Trend',
+      growth: 'Demand Growth',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
+    },
+    days: '{days} d'
   },
 
   // Common

@@ -99,6 +99,25 @@ export const api = {
     return response.data
   },
 
+  // Restocking: the backend ranks forecast items and fits whole items into the budget
+  async getRestockRecommendations(budget) {
+    const params = new URLSearchParams()
+    if (budget !== undefined && budget !== null) params.append('budget', budget)
+    const response = await axios.get(`${API_BASE_URL}/restocking/recommendations?${params.toString()}`)
+    return response.data
+  },
+
+  async getRestockOrders() {
+    const response = await axios.get(`${API_BASE_URL}/restock-orders`)
+    return response.data
+  },
+
+  // Only SKUs are sent: the server re-prices the order and re-checks the budget
+  async createRestockOrder(budget, itemSkus) {
+    const response = await axios.post(`${API_BASE_URL}/restock-orders`, { budget, item_skus: itemSkus })
+    return response.data
+  },
+
   async getPurchaseOrderByBacklogItem(backlogItemId) {
     const response = await axios.get(`${API_BASE_URL}/purchase-orders/${backlogItemId}`)
     return response.data

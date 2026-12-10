@@ -22,6 +22,9 @@
           <router-link to="/demand" :class="{ active: $route.path === '/demand' }">
             {{ t('nav.demandForecast') }}
           </router-link>
+          <router-link to="/restocking" :class="{ active: $route.path === '/restocking' }">
+            {{ t('nav.restocking') }}
+          </router-link>
           <router-link to="/reports" :class="{ active: $route.path === '/reports' }">
             Reports
           </router-link>
@@ -203,6 +206,18 @@ body {
 .nav-container > .nav-tabs {
   margin-left: auto;
   margin-right: 1rem;
+  /* Allow the tabs to shrink instead of pushing the switcher/profile off-screen */
+  min-width: 0;
+}
+
+.logo {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.nav-container > .language-switcher,
+.nav-container > .profile-menu {
+  flex-shrink: 0;
 }
 
 .nav-container > .language-switcher {
@@ -249,6 +264,28 @@ body {
 .nav-tabs a:hover {
   color: #0f172a;
   background: #f1f5f9;
+}
+
+/* Tighten the header as the viewport narrows (7 tabs + switcher + profile) */
+@media (max-width: 1400px) {
+  .nav-container {
+    padding: 0 1rem;
+  }
+
+  .nav-tabs a {
+    padding: 0.625rem 0.625rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .nav-container > .nav-tabs,
+  .nav-container > .language-switcher {
+    margin-right: 0.5rem;
+  }
+
+  .subtitle {
+    display: none;
+  }
 }
 
 .nav-tabs a.active {

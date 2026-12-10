@@ -148,8 +148,10 @@
                 <div class="h-bar-label">{{ translateCategory(cat.name) }}</div>
                 <div class="h-bar-container">
                   <div class="h-bar" :style="{ width: (cat.value / maxCategoryValue * 100) + '%', background: cat.color }">
-                    <span class="h-bar-value">{{ selectedCurrency === 'JPY' ? formatCurrency(cat.value, selectedCurrency) : `$${(cat.value / 1000).toFixed(1)}K` }}</span>
+                    <span v-if="cat.value / maxCategoryValue >= 0.2" class="h-bar-value">{{ formatCategoryValue(cat.value) }}</span>
                   </div>
+                  <!-- Short bars can't fit their label inside, so it is rendered after the bar instead -->
+                  <span v-if="cat.value / maxCategoryValue < 0.2" class="h-bar-value outside">{{ formatCategoryValue(cat.value) }}</span>
                 </div>
               </div>
             </div>
@@ -200,7 +202,7 @@
                   </td>
                   <td @click="showBacklogDetail(item)" style="cursor: pointer;">
                     <span :style="{ color: item.days_delayed > 7 ? '#ef4444' : '#f59e0b', fontWeight: 600 }">
-                      {{ item.days_delayed }} {{ t('dashboard.inventoryShortages.days') }}
+                      {{ item.days_delayed }} {{ t(item.days_delayed === 1 ? 'dashboard.inventoryShortages.day' : 'dashboard.inventoryShortages.days') }}
                     </span>
                   </td>
                   <td @click="showBacklogDetail(item)" style="cursor: pointer;">
@@ -214,14 +216,14 @@
                       @click.stop="openPOModal(item)"
                       class="po-button create"
                     >
-                      Create PO
+                      {{ t('dashboard.inventoryShortages.createPO') }}
                     </button>
                     <button
                       v-else
                       @click.stop="viewPO(item)"
                       class="po-button view"
                     >
-                      View PO
+                      {{ t('dashboard.inventoryShortages.viewPO') }}
                     </button>
                   </td>
                 </tr>
@@ -304,12 +306,14 @@ import { useI18n } from '../composables/useI18n'
 import { formatCurrency } from '../utils/currency'
 import ProductDetailModal from '../components/ProductDetailModal.vue'
 import BacklogDetailModal from '../components/BacklogDetailModal.vue'
+import PurchaseOrderModal from '../components/PurchaseOrderModal.vue'
 
 export default {
   name: 'Dashboard',
   components: {
     ProductDetailModal,
     BacklogDetailModal,
+    PurchaseOrderModal,
   },
   setup() {
     const { t, currentCurrency, translateProductName, translateWarehouse } = useI18n()
@@ -445,6 +449,9 @@ export default {
       return Object.values(categoryMap)
     })
 
+    const formatCategoryValue = (value) =>
+      currentCurrency.value === 'JPY' ? formatCurrency(value, currentCurrency.value) : `$${(value / 1000).toFixed(1)}K`
+
     const maxCategoryValue = computed(() => {
       if (categoryData.value.length === 0) return 1
       return Math.max(...categoryData.value.map(c => c.value))
@@ -529,19 +536,10 @@ export default {
         }
       })
 
-      // Convert to array, sort by first order date (earliest first = January at top), then by revenue, and take top 12
+      // Convert to array, sort by revenue (highest first, matching the "Top Products by Revenue" title)
+      // and take the top 12
       return Object.values(productMap)
-        .sort((a, b) => {
-          // Sort by first order date (earliest first)
-          // This ensures products first ordered in January appear before those first ordered in December
-          const dateA = new Date(a.firstOrderDate || '9999-12-31')
-          const dateB = new Date(b.firstOrderDate || '9999-12-31')
-          if (dateA.getTime() !== dateB.getTime()) {
-            return dateA.getTime() - dateB.getTime() // Earlier dates come first
-          }
-          // If dates are equal, sort by revenue (highest first)
-          return b.revenue - a.revenue
-        })
+        .sort((a, b) => b.revenue - a.revenue)
         .slice(0, 12)
     })
 
@@ -690,6 +688,7 @@ export default {
       orderHealthMetrics,
       categoryData,
       maxCategoryValue,
+      formatCategoryValue,
       orderTrendData,
       maxOrderCount,
       topProducts,
@@ -981,9 +980,13 @@ export default {
   background: #f8fafc;
   border-radius: 6px;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .h-bar {
+  flex-shrink: 0;
   height: 100%;
   display: flex;
   align-items: center;
@@ -996,6 +999,11 @@ export default {
   font-size: 0.813rem;
   font-weight: 700;
   color: white;
+}
+
+.h-bar-value.outside {
+  color: #475569;
+  white-space: nowrap;
 }
 
 .line-chart {
